@@ -37,8 +37,32 @@ jobs:
           echo "Gradle project found in: $PROJECT_DIR"
           cd "$PROJECT_DIR"
 
-          # Kotlin version 2.2.x ke 2.4.10-e update kora hocche
+          # 1. Kotlin version 2.2.x ke 2.4.10-e update
           find . -maxdepth 3 \( -name "libs.versions.toml" -o -name "build.gradle" -o -name "build.gradle.kts" \) -exec sed -i -E 's/2\.2\.[0-9]+/2.4.10/g' {} +
+
+          # 2. AnimeScreen.kt typo fix
+          ANIME_FILE="app/src/main/java/com/arno/dextune/ui/screens/AnimeScreen.kt"
+          if [ -f "$ANIME_FILE" ]; then
+            sed -i 's/getYouTubePlayerWhenThisReady/getYouTubePlayerWhenReady/g' "$ANIME_FILE"
+          fi
+
+          # 3. FirebaseRepository.kt - PayGatewayConfig auto-import & debug print
+          REPO_FILE="app/src/main/java/com/arno/dextune/data/FirebaseRepository.kt"
+          if [ -f "$REPO_FILE" ]; then
+            CONFIG_FILE=$(grep -rl "class PayGatewayConfig" app/src/main/java/ | head -n 1 || true)
+            if [ -n "$CONFIG_FILE" ]; then
+              PKG=$(grep "^package " "$CONFIG_FILE" | head -n 1 | awk '{print $2}' | tr -d '\r')
+              if [ -n "$PKG" ]; then
+                echo "Adding import $PKG.PayGatewayConfig to FirebaseRepository.kt"
+                sed -i "1a import $PKG.PayGatewayConfig" "$REPO_FILE"
+              fi
+            else
+              echo "WARNING: PayGatewayConfig class project-e paoa jayni!"
+            fi
+            echo "--- FirebaseRepository.kt lines 160-185 ---"
+            nl -ba "$REPO_FILE" | sed -n '160,185p'
+            echo "-----------------------------------------"
+          fi
 
           if [ -f "./gradlew" ]; then
             chmod +x gradlew
