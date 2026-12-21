@@ -20,17 +20,23 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build release APK
+      - name: Unzip project and build release APK
         run: |
-          GRADLE_FILE=$(find . -maxdepth 3 \( -name "settings.gradle" -o -name "settings.gradle.kts" \) | head -n 1)
+          if [ -f "DexWatch.zip" ]; then
+            unzip -q DexWatch.zip -d extracted_project
+          fi
+
+          GRADLE_FILE=$(find . -maxdepth 4 \( -name "settings.gradle" -o -name "settings.gradle.kts" \) | head -n 1)
           if [ -z "$GRADLE_FILE" ]; then
-            echo "ERROR: Kono settings.gradle file paoa jayni! Repo-r bhetorer files:"
-            ls -la
+            echo "ERROR: settings.gradle paoa jayni!"
+            ls -la extracted_project
             exit 1
           fi
+
           PROJECT_DIR=$(dirname "$GRADLE_FILE")
           echo "Gradle project found in: $PROJECT_DIR"
           cd "$PROJECT_DIR"
+
           if [ -f "./gradlew" ]; then
             chmod +x gradlew
             ./gradlew assembleRelease --stacktrace
