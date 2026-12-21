@@ -37,6 +37,9 @@ jobs:
           echo "Gradle project found in: $PROJECT_DIR"
           cd "$PROJECT_DIR"
 
+          # Kotlin version 2.2.x ke 2.4.10-e update kora hocche
+          find . -maxdepth 3 \( -name "libs.versions.toml" -o -name "build.gradle" -o -name "build.gradle.kts" \) -exec sed -i -E 's/2\.2\.[0-9]+/2.4.10/g' {} +
+
           if [ -f "./gradlew" ]; then
             chmod +x gradlew
             ./gradlew assembleRelease --stacktrace
