@@ -46,22 +46,10 @@ jobs:
             sed -i 's/getYouTubePlayerWhenThisReady/getYouTubePlayerWhenReady/g' "$ANIME_FILE"
           fi
 
-          # 3. FirebaseRepository.kt - PayGatewayConfig auto-import & debug print
+          # 3. FirebaseRepository.kt theke stray line remove
           REPO_FILE="app/src/main/java/com/arno/dextune/data/FirebaseRepository.kt"
           if [ -f "$REPO_FILE" ]; then
-            CONFIG_FILE=$(grep -rl "class PayGatewayConfig" app/src/main/java/ | head -n 1 || true)
-            if [ -n "$CONFIG_FILE" ]; then
-              PKG=$(grep "^package " "$CONFIG_FILE" | head -n 1 | awk '{print $2}' | tr -d '\r')
-              if [ -n "$PKG" ]; then
-                echo "Adding import $PKG.PayGatewayConfig to FirebaseRepository.kt"
-                sed -i "1a import $PKG.PayGatewayConfig" "$REPO_FILE"
-              fi
-            else
-              echo "WARNING: PayGatewayConfig class project-e paoa jayni!"
-            fi
-            echo "--- FirebaseRepository.kt lines 160-185 ---"
-            nl -ba "$REPO_FILE" | sed -n '160,185p'
-            echo "-----------------------------------------"
+            sed -i '/\.getOrDefault(PayGatewayConfig())/d' "$REPO_FILE"
           fi
 
           if [ -f "./gradlew" ]; then
